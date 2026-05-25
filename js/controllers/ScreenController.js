@@ -4,9 +4,10 @@ import { drawPlayerShip } from '../views/DrawUtils.js';
 import { renderRanking }  from '../views/RankingView.js';
 
 export class ScreenController {
-  constructor({ screenManager, gameController }) {
+  constructor({ screenManager, gameController, soundManager }) {
     this.screenManager  = screenManager;
     this.gameController = gameController;
+    this.soundManager   = soundManager;
 
     this._previewCanvas = document.getElementById('canvas-preview');
     this._previewCtx    = this._previewCanvas.getContext('2d');
@@ -64,6 +65,7 @@ export class ScreenController {
     const gc = this.gameController;
 
     document.getElementById('btn-start').addEventListener('click', () => {
+      this.soundManager.startBgm('title');
       sm.show('color');
       this._updatePreviewColor();
     });
@@ -82,10 +84,24 @@ export class ScreenController {
 
     document.getElementById('btn-title-from-gameover').addEventListener('click', () => {
       document.getElementById('game-overlay').style.display = 'none';
+      this.soundManager.startBgm('title');
       sm.show('title');
     });
 
-    document.getElementById('btn-ranking-back').addEventListener('click', () => sm.show('title'));
+    document.getElementById('btn-pause-to-title').addEventListener('click', () => {
+      const s = gc.state;
+      s.paused      = false;
+      s.gameRunning = false;
+      document.getElementById('pause-overlay').style.display = 'none';
+      document.getElementById('btn-pause').textContent = '⏸';
+      this.soundManager.startBgm('title');
+      sm.show('title');
+    });
+
+    document.getElementById('btn-ranking-back').addEventListener('click', () => {
+      this.soundManager.startBgm('title');
+      sm.show('title');
+    });
 
     document.getElementById('btn-ranking-title').addEventListener('click', () => {
       renderRanking(document.getElementById('ranking-list'));

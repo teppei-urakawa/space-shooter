@@ -10,10 +10,11 @@ import { InputController }           from './InputController.js';
 const ALIEN_POOL = ['drone', 'drone', 'drone', 'zigzag', 'zigzag', 'bomber', 'spinner'];
 
 export class GameController {
-  constructor({ canvas, hudView, screenManager }) {
+  constructor({ canvas, hudView, screenManager, soundManager }) {
     this.canvas        = canvas;
     this.hudView       = hudView;
     this.screenManager = screenManager;
+    this.soundManager  = soundManager;
     this.renderer      = new GameRenderer(canvas);
 
     this.selectedColor = SHIP_COLORS[0];
@@ -25,9 +26,17 @@ export class GameController {
     window.addEventListener('resize', () => this._resizeCanvas());
 
     new InputController(canvas, {
-      onMove: x  => { if (this.state.player) this.state.player.targetX = x; },
-      onDown: () => { if (this.state.gameRunning) { this.state.mouseIsDown = true; this._fireBullet(); } },
-      onUp:   () => { this.state.mouseIsDown = false; },
+      onMove: x => { if (this.state.player) this.state.player.targetX = x; },
+      onDown: () => {},
+      onUp:   () => {},
+    });
+
+    document.getElementById('btn-pause').addEventListener('click', () => this.togglePause());
+    document.getElementById('btn-resume').addEventListener('click', () => this.togglePause());
+    document.addEventListener('keydown', e => {
+      if ((e.key === 'Escape' || e.key === 'p' || e.key === 'P') && this.state.gameRunning) {
+        this.togglePause();
+      }
     });
   }
 
@@ -37,7 +46,7 @@ export class GameController {
       bullets: [], alienBullets: [], aliens: [],
       particles: [], powerupItems: [], starField: null,
       score: 0, level: 1, frameCount: 0, lives: 3,
-      gameRunning: false, mouseIsDown: false,
+      gameRunning: false, paused: false, mouseIsDown: false,
       screenFlash: { alpha: 0, color: '#ffffff', decay: 0.04 },
       bossWarning: { text: '', frames: 0, color: '#ff4400' },
       diffConfig: null,
@@ -86,8 +95,25 @@ export class GameController {
   startGame() {
     if (this.rafId) cancelAnimationFrame(this.rafId);
     this.initGame();
+    document.getElementById('pause-overlay').style.display = 'none';
+    document.getElementById('btn-pause').textContent = '⏸';
     this.screenManager.show('game');
+    this.soundManager.startBgm('game');
     this.rafId = requestAnimationFrame(() => this._loop());
+  }
+
+  togglePause() {
+    const s = this.state;
+    if (!s.gameRunning) return;
+    s.paused = !s.paused;
+    document.getElementById('pause-overlay').style.display = s.paused ? 'flex' : 'none';
+    document.getElementById('btn-pause').textContent = s.paused ? '▶' : '⏸';
+    if (s.paused) {
+      s.mouseIsDown = false;
+      this.soundManager.stopBgm();
+    } else {
+      this.soundManager.startBgm('game');
+    }
   }
 
   // ── ゲームループ ────────────────────────────────────────
@@ -95,7 +121,7 @@ export class GameController {
   _loop() {
     const s = this.state;
     if (s.gameRunning) {
-      this._update();
+      if (!s.paused) this._update();
       this.renderer.render(s);
       this.rafId = requestAnimationFrame(() => this._loop());
     } else {
@@ -109,7 +135,7 @@ export class GameController {
     const { state: s, canvas } = this;
     s.frameCount++;
 
-    if (s.mouseIsDown) this._fireBullet();
+    this._fireBullet();
 
     // プレイヤー移動
     const p = s.player;
@@ -254,6 +280,7 @@ export class GameController {
     if (!p || p.shootCooldown > 0) return;
     p.shootCooldown = p.activeItems.rapid > 0 ? 5 : 12;
 
+    this.soundManager.playShoot();
     const spd       = 14;
     const hasTwin   = p.activeItems.twin   > 0;
     const hasSpread = p.activeItems.spread > 0;
@@ -420,6 +447,7 @@ export class GameController {
 
   _applyPowerup(item) {
     const { state: s } = this;
+    this.soundManager.playPowerup();
     switch (item.type) {
       case 'nova':    this._applyNovaBomb();      return;
       case 'missile': this._applyMissileStrike(); return;
@@ -459,15 +487,18 @@ export class GameController {
 
   _killAlien(a) {
     const { state: s } = this;
+    const isBoss = a.type.startsWith('boss');
     a.dead   = true;
     s.score += a.score * (this.selectedDiff === 'hard' ? 2 : 1);
-    this._spawnExplosion(a.cx, a.cy, a.color, a.type.startsWith('boss') ? 60 : 20);
-    if (a.type.startsWith('boss')) {
+    this._spawnExplosion(a.cx, a.cy, a.color, isBoss ? 60 : 20);
+    if (isBoss) {
+      this.soundManager.playBossExplosion();
       for (let i = 0; i < 3; i++) this._spawnPowerup(a.cx + (Math.random() - 0.5) * 80, a.cy + (Math.random() - 0.5) * 40);
       s.screenFlash = { alpha: 1.0, color: '#ffffff', decay: 0.028 };
       s.bossWarning = { text: '★ BOSS DEFEATED ★', frames: 200, color: '#ffd700' };
-    } else if (Math.random() < 0.3) {
-      this._spawnPowerup(a.cx, a.cy);
+    } else {
+      this.soundManager.playExplosion();
+      if (Math.random() < 0.3) this._spawnPowerup(a.cx, a.cy);
     }
     this.hudView.updateHUD(s.score, s.level, s.lives);
   }
@@ -479,11 +510,13 @@ export class GameController {
       s.player.invincible = 60;
       this._spawnExplosion(s.player.x, s.player.y, '#ffd700', 10);
       this.hudView.updatePowerupHUD(s.player.activeItems);
+      this.soundManager.playDamage();
       return;
     }
     s.lives--;
     s.player.invincible = 120;
     this._spawnExplosion(s.player.x, s.player.y, s.player.glow, 12);
+    this.soundManager.playDamage();
     this.hudView.updateHUD(s.score, s.level, s.lives);
     if (s.lives <= 0) this._endGame();
   }
@@ -492,6 +525,8 @@ export class GameController {
     const { state: s } = this;
     s.gameRunning = false;
     s.mouseIsDown = false;
+    this.soundManager.stopBgm();
+    this.soundManager.playGameOver();
     saveScore(s.score, this.selectedColor.id, this.selectedDiff);
     document.getElementById('overlay-score').textContent = s.score.toLocaleString();
     document.getElementById('game-overlay').style.display = 'flex';

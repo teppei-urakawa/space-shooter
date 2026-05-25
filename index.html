@@ -77,6 +77,10 @@
         <span class="hud-label">LIFE</span>
         <span class="hud-value" id="hud-life">❤️❤️❤️</span>
       </div>
+      <div class="hud-actions">
+        <button class="btn-hud-icon" id="btn-pause" title="一時停止 (ESC)">⏸</button>
+        <button class="btn-hud-icon" id="btn-mute" title="ミュート切替">🔊</button>
+      </div>
     </div>
     <div id="hud-powerups" class="hud-powerups"></div>
     <canvas id="canvas-game"></canvas>
@@ -87,6 +91,13 @@
         <button class="btn-neon" id="btn-view-ranking">RANKING</button>
         <button class="btn-ghost" id="btn-retry">RETRY</button>
         <button class="btn-ghost" id="btn-title-from-gameover">TITLE</button>
+      </div>
+    </div>
+    <div class="pause-overlay" id="pause-overlay" style="display:none">
+      <div class="pause-box">
+        <h2 class="pause-title">PAUSED</h2>
+        <button class="btn-neon" id="btn-resume">RESUME</button>
+        <button class="btn-ghost" id="btn-pause-to-title">TITLE</button>
       </div>
     </div>
   </section>
