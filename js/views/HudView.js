@@ -1,4 +1,4 @@
-// HUD（スコア・レベル・ライフ・パワーアップ）の表示管理
+// HUD（スコア・レベル・ライフ・パワーアップ・ミュート）の表示管理
 
 export class HudView {
   constructor() {
@@ -6,6 +6,14 @@ export class HudView {
     this._level    = document.getElementById('hud-level');
     this._life     = document.getElementById('hud-life');
     this._powerups = document.getElementById('hud-powerups');
+    this._muteBtn  = document.getElementById('btn-mute');
+  }
+
+  setupMuteButton(soundManager) {
+    this._muteBtn.addEventListener('click', () => {
+      const muted = soundManager.toggleMute();
+      this._muteBtn.textContent = muted ? '🔇' : '🔊';
+    });
   }
 
   updateHUD(score, level, lives) {
