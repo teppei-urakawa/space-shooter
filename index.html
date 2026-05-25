@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GALACTIC STRIKER</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="stars-bg"></div>
+
+  <!-- タイトル画面 -->
+  <section id="screen-title" class="screen active">
+    <div class="title-content">
+      <div class="title-logo">
+        <span class="title-line1">GALACTIC</span>
+        <span class="title-line2">STRIKER</span>
+      </div>
+      <p class="title-sub">宇宙人の侵略を阻止せよ</p>
+      <button class="btn-neon btn-start" id="btn-start">
+        <span>LAUNCH</span>
+      </button>
+      <button class="btn-ghost" id="btn-ranking-title">RANKING</button>
+    </div>
+  </section>
+
+  <!-- 色選択画面 -->
+  <section id="screen-color" class="screen">
+    <div class="select-content">
+      <h2 class="section-title">SELECT YOUR SHIP</h2>
+      <div class="ship-preview-area">
+        <canvas id="canvas-preview" width="120" height="140"></canvas>
+      </div>
+      <div class="color-grid" id="color-grid">
+        <!-- ScreenControllerで動的に生成 -->
+      </div>
+      <button class="btn-neon" id="btn-color-next">NEXT ›</button>
+    </div>
+  </section>
+
+  <!-- 難易度選択画面 -->
+  <section id="screen-difficulty" class="screen">
+    <div class="select-content">
+      <h2 class="section-title">SELECT DIFFICULTY</h2>
+      <div class="difficulty-grid">
+        <button class="btn-difficulty" data-diff="easy">
+          <span class="diff-name">EASY</span>
+          <span class="diff-desc">初心者向け / ゆっくり侵略</span>
+        </button>
+        <button class="btn-difficulty selected" data-diff="normal">
+          <span class="diff-name">NORMAL</span>
+          <span class="diff-desc">標準 / 激しい戦闘</span>
+        </button>
+        <button class="btn-difficulty" data-diff="hard">
+          <span class="diff-name">HARD</span>
+          <span class="diff-desc">死の銀河 / 逃げ場なし</span>
+        </button>
+      </div>
+      <button class="btn-neon" id="btn-diff-start">BATTLE START ›</button>
+    </div>
+  </section>
+
+  <!-- ゲーム画面 -->
+  <section id="screen-game" class="screen">
+    <div class="game-hud">
+      <div class="hud-left">
+        <span class="hud-label">SCORE</span>
+        <span class="hud-value" id="hud-score">0</span>
+      </div>
+      <div class="hud-center">
+        <span class="hud-label">LEVEL</span>
+        <span class="hud-value" id="hud-level">1</span>
+      </div>
+      <div class="hud-right">
+        <span class="hud-label">LIFE</span>
+        <span class="hud-value" id="hud-life">❤️❤️❤️</span>
+      </div>
+    </div>
+    <div id="hud-powerups" class="hud-powerups"></div>
+    <canvas id="canvas-game"></canvas>
+    <div class="game-overlay" id="game-overlay" style="display:none">
+      <div class="overlay-box">
+        <h2 class="overlay-title" id="overlay-title">GAME OVER</h2>
+        <p class="overlay-score">SCORE: <span id="overlay-score">0</span></p>
+        <button class="btn-neon" id="btn-view-ranking">RANKING</button>
+        <button class="btn-ghost" id="btn-retry">RETRY</button>
+        <button class="btn-ghost" id="btn-title-from-gameover">TITLE</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ランキング画面 -->
+  <section id="screen-ranking" class="screen">
+    <div class="ranking-content">
+      <h2 class="section-title">HALL OF FAME</h2>
+      <ol class="ranking-list" id="ranking-list">
+        <!-- RankingViewで動的に生成 -->
+      </ol>
+      <button class="btn-neon" id="btn-ranking-back">BACK TO TITLE</button>
+    </div>
+  </section>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
